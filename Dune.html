@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dune · Enciclopedia Cinematográfica Completa</title>
+    <style>
+        :root {
+            --bg: #090705;
+            --panel: rgba(23, 17, 12, 0.9);
+            --panel-2: rgba(36, 26, 17, 0.86);
+            --border: rgba(230, 169, 92, 0.34);
+            --sand: #e6a95c;
+            --spice: #d96b27;
+            --amber: #f5c37b;
+            --cyan: #58b8d6;
+            --text: #f6efe5;
+            --muted: #b9a792;
+            --ok: #4ade80;
+            --warn: #fb7185;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.62;
+            overflow-x: hidden;
+        }
+
+        .dune-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 14% 12%, rgba(217, 107, 39, 0.25), transparent 45%),
+                radial-gradient(circle at 86% 78%, rgba(88, 184, 214, 0.13), transparent 45%),
+                linear-gradient(180deg, #070504 0%, #16100a 55%, #090705 100%);
+        }
+
+        .dunes-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background-image: repeating-linear-gradient(
+                -12deg,
+                rgba(230, 169, 92, 0.035) 0px,
+                rgba(230, 169, 92, 0.035) 2px,
+                transparent 2px,
+                transparent 48px
+            );
+            pointer-events: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 24px 20px 84px;
+        }
+
+        header.hero {
+            background: var(--panel);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 32px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+        }
+
+        .hero-top {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .emblem { width: 78px; height: 78px; flex: 0 0 78px; }
+
+        .eyebrow {
+            margin: 0 0 4px;
+            font-size: 0.78rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--sand);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(1.9rem, 4.4vw, 2.95rem);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff6e8, var(--sand), var(--spice));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .lead {
+            margin: 14px 0 0;
+            max-width: 82ch;
+            color: var(--muted);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 12px;
+            margin-top: 22px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(230, 169, 92, 0.24);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+
+        .stat strong { display: block; font-size: 1.3rem; color: var(--amber); }
+        .stat span { font-size: 0.8rem; color: var(--muted); }
+
+        nav.sticky-nav {
+            position: sticky;
+            top: 12px;
+            z-index: 30;
+            margin-top: 18px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            background: rgba(14, 10, 7, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        nav.sticky-nav a {
+            text-decoration: none;
+            color: var(--text);
+            font-size: 0.86rem;
+            padding: 7px 13px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        nav.sticky-nav a:hover {
+            border-color: var(--sand);
+            background: rgba(230, 169, 92, 0.15);
+        }
+
+        section { margin-top: 42px; }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        h2 { margin: 0; font-size: 1.45rem; color: #fae7c9; }
+
+        .tabs, .subfilters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn, .chip-btn {
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--muted);
+            padding: 9px 15px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active, .tab-btn:hover,
+        .chip-btn.active, .chip-btn:hover {
+            color: #160e07;
+            background: linear-gradient(90deg, var(--sand), var(--spice));
+            border-color: transparent;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px;
+            box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+        }
+
+        .movie-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        @media (max-width: 880px) {
+            .movie-grid { grid-template-columns: 1fr; }
+        }
+
+        .poster-frame {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(230, 169, 92, 0.35);
+            background: #120d08;
+        }
+
+        .poster-frame img {
+            display: block;
+            width: 100%;
+            height: 290px;
+            object-fit: cover;
+        }
+
+        .pill-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+
+        .pill {
+            font-size: 0.78rem;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(217, 107, 39, 0.18);
+            border: 1px solid rgba(230, 169, 92, 0.35);
+            color: #ffdba8;
+        }
+
+        .kv-list {
+            list-style: none;
+            margin: 14px 0 0;
+            padding: 0;
+            display: grid;
+            gap: 8px;
+            font-size: 0.91rem;
+        }
+
+        .kv-list li {
+            padding: 9px 12px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(230, 169, 92, 0.15);
+        }
+
+        .kv-list strong { color: var(--sand); }
+
+        .shot-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .shot-card {
+            background: var(--panel-2);
+            border: 1px solid rgba(230, 169, 92, 0.25);
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .shot-card img {
+            display: block;
+            width: 100%;
+            height: 138px;
+            object-fit: cover;
+        }
+
+        .shot-card-body { padding: 14px; }
+        .shot-card:hover, .shot-card.selected { transform: translateY(-3px); border-color: var(--amber); }
+        .shot-card h4 { margin: 0 0 6px; color: var(--amber); font-size: 1rem; }
+        .shot-card p { margin: 0; font-size: 0.87rem; color: var(--muted); }
+
+        .inspector {
+            margin-top: 14px;
+            padding: 16px 18px;
+            border-radius: 14px;
+            background: rgba(88, 184, 214, 0.09);
+            border: 1px solid rgba(88, 184, 214, 0.35);
+            font-size: 0.93rem;
+        }
+
+        /* Cast */
+        .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+        input[type="search"], select {
+            background: rgba(11, 8, 6, 0.92);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        input[type="search"]:focus, select:focus { border-color: var(--amber); }
+
+        .cast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+        }
+
+        .cast-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .cast-card:hover { transform: translateY(-2px); border-color: var(--amber); }
+        .cast-card[hidden] { display: none; }
+
+        .cast-portrait {
+            display: block;
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-bottom: 1px solid rgba(230, 169, 92, 0.2);
+        }
+
+        .cast-body { padding: 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .cast-role { font-size: 0.78rem; color: var(--sand); text-transform: uppercase; letter-spacing: 0.9px; }
+        .cast-name { margin: 0; font-size: 1.08rem; color: #fff5e6; }
+        .cast-films { font-size: 0.82rem; color: var(--cyan); }
+        .cast-note { margin: 4px 0 0; font-size: 0.87rem; color: var(--muted); }
+
+        .mini-btn {
+            margin-top: auto;
+            align-self: flex-start;
+            background: rgba(230, 169, 92, 0.14);
+            color: var(--amber);
+            border: 1px solid rgba(230, 169, 92, 0.35);
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover { background: rgba(230, 169, 92, 0.25); }
+
+        /* Timeline & Glossary */
+        .timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .milestone {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--spice);
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .milestone strong { color: var(--amber); font-size: 1.02rem; display: block; }
+        .milestone p { margin: 6px 0 0; font-size: 0.88rem; color: var(--muted); }
+
+        .table-wrap {
+            overflow-x: auto;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid rgba(230, 169, 92, 0.14); }
+        th {
+            color: var(--sand);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: rgba(230, 169, 92, 0.06);
+        }
+        tr:last-child td { border-bottom: 0; }
+
+        .glossary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 12px;
+        }
+
+        .glossary-item {
+            background: var(--panel-2);
+            border: 1px solid rgba(230, 169, 92, 0.22);
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .glossary-item h3 { margin: 0 0 6px; font-size: 1rem; color: var(--amber); }
+        .glossary-item p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+        /* Quiz */
+        .quiz-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+        .quiz-q { margin: 0 0 12px; font-weight: 600; color: #fff3df; font-size: 1.04rem; }
+        .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+        .opt-btn {
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .opt-btn:hover { border-color: var(--amber); }
+        .opt-btn.correct { border-color: var(--ok); background: rgba(74, 222, 128, 0.16); }
+        .opt-btn.wrong { border-color: var(--warn); background: rgba(251, 113, 133, 0.16); }
+        .quiz-feedback { margin-top: 12px; font-size: 0.92rem; color: var(--amber); }
+
+        /* Modal */
+        dialog.modal {
+            width: min(640px, 92vw);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 0;
+            background: #17110c;
+            color: var(--text);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85);
+        }
+        dialog::backdrop { background: rgba(0, 0, 0, 0.72); backdrop-filter: blur(4px); }
+        .modal-head { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px; border-bottom: 1px solid rgba(230, 169, 92, 0.2); }
+        .modal-head h3 { margin: 0; color: var(--amber); }
+        .close-btn { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+        .modal-body { padding: 20px 22px; display: grid; gap: 12px; }
+
+        footer { margin-top: 48px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+    <div class="dune-bg"></div>
+    <div class="dunes-overlay"></div>
+
+    <div class="container">
+        <header class="hero">
+            <div class="hero-top">
+                <svg class="emblem" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+                    <circle cx="40" cy="40" r="35" stroke="url(#dg)" stroke-width="2" stroke-dasharray="8 6" />
+                    <path d="M14 55 Q40 20 66 55" stroke="#e6a95c" stroke-width="2.5" fill="rgba(217,107,39,0.18)" />
+                    <circle cx="40" cy="26" r="6" fill="#f5eee4" />
+                    <defs>
+                        <linearGradient id="dg" x1="0" y1="0" x2="80" y2="80">
+                            <stop offset="0%" stop-color="#e6a95c" />
+                            <stop offset="100%" stop-color="#d96b27" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div>
+                    <p class="eyebrow">Archivo Imperial · Arrakis</p>
+                    <h1>Películas de Dune</h1>
+                </div>
+            </div>
+            <p class="lead">
+                Enciclopedia interactiva ampliada sobre las adaptaciones cinematográficas de <em>Dune</em>: fichas visuales,
+                desglose de tomas y cámaras, reparto con ficha modal, cronología de producción, comparativa, glosario y trivia.
+            </p>
+            <div class="stats-bar">
+                <div class="stat"><strong>3</strong><span>Largometrajes estrenados</span></div>
+                <div class="stat"><strong>10+</strong><span>Fichas de reparto interactivas</span></div>
+                <div class="stat"><strong>IMAX / 35mm</strong><span>Formatos y ópticas</span></div>
+                <div class="stat"><strong>5 preguntas</strong><span>Trivia de Arrakis</span></div>
+            </div>
+        </header>
+
+        <nav class="sticky-nav" aria-label="Navegación principal">
+            <a href="#peliculas">Películas y tomas</a>
+            <a href="#reparto">Reparto</a>
+            <a href="#cronologia">Cronología</a>
+            <a href="#comparativa">Comparativa</a>
+            <a href="#glosario">Glosario</a>
+            <a href="#trivia">Trivia</a>
+        </nav>
+
+        <section id="peliculas">
+            <div class="section-head">
+                <h2>Expedientes cinematográficos</h2>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Seleccionar película">
+                <button class="tab-btn active" data-movie="dune2024" type="button" role="tab">Dune: Parte Dos (2024)</button>
+                <button class="tab-btn" data-movie="dune2021" type="button" role="tab">Dune: Parte Uno (2021)</button>
+                <button class="tab-btn" data-movie="dune1984" type="button" role="tab">Dune (1984)</button>
+                <button class="tab-btn" data-movie="messiah" type="button" role="tab">Dune: Messiah (Horizonte)</button>
+            </div>
+            <div class="panel" id="movie-panel"></div>
+        </section>
+
+        <section id="reparto">
+            <div class="section-head">
+                <h2>Reparto y personajes</h2>
+                <div class="controls">
+                    <input id="cast-search" type="search" placeholder="Buscar actor, personaje o facción..." aria-label="Buscar en el reparto">
+                    <select id="cast-film" aria-label="Filtrar reparto por película">
+                        <option value="all">Todas las películas</option>
+                        <option value="1984">Dune (1984)</option>
+                        <option value="2021">Dune: Parte Uno (2021)</option>
+                        <option value="2024">Dune: Parte Dos (2024)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="cast-grid" id="cast-grid"></div>
+        </section>
+
+        <section id="cronologia">
+            <div class="section-head">
+                <h2>Cronología de producción y legado</h2>
+            </div>
+            <div class="timeline">
+                <article class="milestone">
+                    <strong>1965 · Novela original</strong>
+                    <p>Frank Herbert publica <em>Dune</em>, sentando las bases de la ecología, política feudal y misticismo del desierto.</p>
+                </article>
+                <article class="milestone">
+                    <strong>Años 70 · Intentos previos</strong>
+                    <p>Proyectos fallidos (como el célebre storyboard de Jodorowsky) influyeron en el imaginario de la ciencia ficción.</p>
+                </article>
+                <article class="milestone">
+                    <strong>1984 · Versión de David Lynch</strong>
+                    <p>Primer estreno en cines de gran escala, con estética barroca, diseño de criaturas y banda sonora memorable.</p>
+                </article>
+                <article class="milestone">
+                    <strong>2021–2024 · Díptico de Villeneuve</strong>
+                    <p>Relectura en dos partes con escala IMAX, diseño sonoro expansivo y fuerte foco en el costo del mesianismo.</p>
+                </article>
+            </div>
+        </section>
+
+        <section id="comparativa">
+            <div class="section-head">
+                <h2>Comparativa técnica y narrativa</h2>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Obra</th>
+                            <th>Año</th>
+                            <th>Dirección</th>
+                            <th>Fotografía</th>
+                            <th>Duración</th>
+                            <th>Formato / Rasgo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Dune</td>
+                            <td>1984</td>
+                            <td>David Lynch</td>
+                            <td>Freddie Francis</td>
+                            <td>137 min</td>
+                            <td>35 mm anamórfico · estética surrealista y voz interior.</td>
+                        </tr>
+                        <tr>
+                            <td>Dune: Parte Uno</td>
+                            <td>2021</td>
+                            <td>Denis Villeneuve</td>
+                            <td>Greig Fraser</td>
+                            <td>155 min</td>
+                            <td>ARRI Alexa LF IMAX · brutalismo y tránsito a Arrakis.</td>
+                        </tr>
+                        <tr>
+                            <td>Dune: Parte Dos</td>
+                            <td>2024</td>
+                            <td>Denis Villeneuve</td>
+                            <td>Greig Fraser</td>
+                            <td>166 min</td>
+                            <td>IMAX · secuencias en desierto abierto e infrarrojo en Giedi Prime.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="glosario">
+            <div class="section-head">
+                <h2>Glosario de tomas, lore y lenguaje</h2>
+                <div class="subfilters" id="glossary-filters">
+                    <button class="chip-btn active" data-g="all" type="button">Todo</button>
+                    <button class="chip-btn" data-g="cine" type="button">Cine y cámara</button>
+                    <button class="chip-btn" data-g="lore" type="button">Universo Dune</button>
+                </div>
+            </div>
+            <div class="glossary-grid" id="glossary-grid"></div>
+        </section>
+
+        <section id="trivia">
+            <div class="section-head">
+                <h2>Prueba de memoria · Bene Gesserit</h2>
+            </div>
+            <div class="panel" id="quiz-box"></div>
+        </section>
+
+        <footer>
+            Enciclopedia interactiva de Dune · <code>index.html</code>
+        </footer>
+    </div>
+
+    <dialog class="modal" id="cast-modal">
+        <div class="modal-head">
+            <h3 id="modal-title">Ficha de reparto</h3>
+            <button class="close-btn" id="modal-close" type="button">Cerrar</button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+    </dialog>
+
+    <script>
+        function svgArt(title, subtitle, c1, c2, waveType = "dune") {
+            const shape = waveType === "ring"
+                ? `<circle cx="400" cy="145" r="78" stroke="${c2}" stroke-width="5" fill="none" stroke-dasharray="14 10"/><circle cx="400" cy="145" r="34" fill="${c1}" opacity="0.7"/>`
+                : waveType === "infra"
+                ? `<rect x="110" y="70" width="580" height="150" rx="18" stroke="${c2}" stroke-width="3" fill="none" opacity="0.65"/><circle cx="400" cy="145" r="68" fill="#ffffff" opacity="0.88"/>`
+                : `<path d="M0 215 Q190 95 400 185 T800 140 L800 320 L0 320 Z" fill="${c1}" opacity="0.55"/><circle cx="620" cy="84" r="42" fill="${c2}" opacity="0.85"/>`;
+
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 320">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#140e09"/>
+                        <stop offset="55%" stop-color="${c1}"/>
+                        <stop offset="100%" stop-color="#090705"/>
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="320" fill="url(#bg)"/>
+                ${shape}
+                <rect x="0" y="228" width="800" height="92" fill="rgba(9,7,5,0.72)"/>
+                <text x="36" y="268" fill="#fff5e6" font-family="Segoe UI, sans-serif" font-size="30" font-weight="700">${title}</text>
+                <text x="36" y="298" fill="#e6a95c" font-family="Segoe UI, sans-serif" font-size="18">${subtitle}</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        const MOVIES = {
+            dune2024: {
+                title: "Dune: Parte Dos (2024)",
+                poster: svgArt("DUNE: PARTE DOS", "Arrakis · Desierto Profundo · IMAX", "#b45309", "#f59e0b", "dune"),
+                pills: ["Denis Villeneuve", "166 min", "IMAX / Digital", "Hans Zimmer"],
+                synopsis: "Paul y Lady Jessica se integran en el sietch Fremen tras la caída de los Atreides. Mientras Chani desconfía del mesianismo y Stilgar ve señales en cada paso, la guerra santa se vuelve inevitable.",
+                specs: [
+                    ["Locaciones", "Wadi Rum (Jordania), Abu Dabi, Hungría, Altamira y Villa Brion (Italia)."],
+                    ["Óptica y encuadre", "Planos aéreos abiertos, simetrías frontales y contraste térmico."],
+                    ["Sonido y música", "Percusión monumental, coros tratados y silencios secos."]
+                ],
+                shots: [
+                    {
+                        title: "Cabalgata sobre Shai-Hulud",
+                        img: svgArt("TOMA 01 · SHAI-HULUD", "Seguimiento en duna · Polvo y escala", "#9a3412", "#fdba74", "dune"),
+                        summary: "Plano de gran escala con ganchos y polvo en suspensión.",
+                        detail: "Integra plataformas mecánicas, vehículos de cámara y composición digital para mantener legible el cuerpo del gusano y el equilibrio de Paul."
+                    },
+                    {
+                        title: "Arena solar de Giedi Prime",
+                        img: svgArt("TOMA 02 · GIEDI PRIME", "Contraste infrarrojo · Sol negro", "#334155", "#f8fafc", "infra"),
+                        summary: "Tratamiento monocromático de alto contraste para Feyd-Rautha.",
+                        detail: "Rompe la calidez de Arrakis con un sol blanquecino y sombras duras que reflejan la frialdad industrial de los Harkonnen."
+                    },
+                    {
+                        title: "Cámara de la Reverenda Madre",
+                        img: svgArt("TOMA 03 · AGUA DE VIDA", "Cenital ritual · Memoria ancestral", "#7c2d12", "#fbbf24", "ring"),
+                        summary: "Iluminación cenital y tensión psicológica.",
+                        detail: "Concentra el encuadre en rostros y respiraciones para traducir la prueba tóxica y el despertar genético."
+                    }
+                ]
+            },
+            dune2021: {
+                title: "Dune: Parte Uno (2021)",
+                poster: svgArt("DUNE: PARTE UNO", "Caladan a Arrakis · Brutalismo", "#78350f", "#38bdf8", "ring"),
+                pills: ["Denis Villeneuve", "155 min", "ARRI Alexa LF IMAX", "Hans Zimmer"],
+                synopsis: "El Emperador entrega Arrakis a la Casa Atreides como trampa política. Paul descubre su vínculo con la especia y el peso de su destino.",
+                specs: [
+                    ["Locaciones", "Fiordos de Noruega (Caladan), Jordania, Emiratos Árabes y Budapest."],
+                    ["Óptica y encuadre", "Escala vertical en naves, ornitópteros y escudos defensivos."],
+                    ["Dirección artística", "Monolitos, pasillos de piedra oscura y vestuario funcional."]
+                ],
+                shots: [
+                    {
+                        title: "Llegada a Arrakeen",
+                        img: svgArt("TOMA 01 · ARRAKEEN", "Contrapicado ceremonial · Gaitas", "#7c2d12", "#e6a95c", "dune"),
+                        summary: "Choque entre solemnidad imperial y hostilidad desértica.",
+                        detail: "La cámara acompaña el descenso de tropas mientras la música contrasta la tradición de Caladan con el polvo."
+                    },
+                    {
+                        title: "Rescate de la cosechadora",
+                        img: svgArt("TOMA 02 · ORNITÓPTERO", "Cámara a bordo · Tormenta", "#854d0e", "#fde047", "ring"),
+                        summary: "Seguimiento rasante y corte alterno con el gusano.",
+                        detail: "Alterna planos subjetivos de cabina con vistas aéreas para acelerar el ritmo antes del impacto."
+                    },
+                    {
+                        title: "Prueba del Gom Jabbar",
+                        img: svgArt("TOMA 03 · GOM JABBAR", "Primer plano · Contraluz", "#451a03", "#f59e0b", "infra"),
+                        summary: "Encuadre cerrado sobre el umbral del dolor.",
+                        detail: "Elimina distracciones del fondo para que el espectador lea cada microgesto entre Paul y Mohiam."
+                    }
+                ]
+            },
+            dune1984: {
+                title: "Dune (1984)",
+                poster: svgArt("DUNE (1984)", "David Lynch · 35 mm Anamórfico", "#581c87", "#e6a95c", "ring"),
+                pills: ["David Lynch", "137 min", "35mm Anamórfico", "Toto / Brian Eno"],
+                synopsis: "Adaptación en un solo largometraje que condensa la novela de Herbert con estética barroca, efectos ópticos y monólogos internos.",
+                specs: [
+                    ["Locaciones", "Estudios Churubusco (México) y dunas de Samalayuca."],
+                    ["Óptica y encuadre", "Efectos ópticos en cámara, mates pintados y transiciones oníricas."],
+                    ["Narrativa", "Voz interior constante para exteriorizar estrategias y temores."]
+                ],
+                shots: [
+                    {
+                        title: "El Barón en suspensión",
+                        img: svgArt("TOMA 01 · GIEDI 1984", "Iluminación teatral · Prótesis", "#3b0764", "#f97316", "infra"),
+                        summary: "Decadencia visual y puesta en escena operística.",
+                        detail: "Prioriza el impacto simbólico y el claroscuro sobre el realismo táctil."
+                    },
+                    {
+                        title: "Duelos con escudo",
+                        img: svgArt("TOMA 02 · ESCUDOS", "Bordes ópticos · Coreografía", "#1e3a8a", "#38bdf8", "ring"),
+                        summary: "Trazos luminosos clásicos de efectos ópticos.",
+                        detail: "Hace visible el campo defensivo con geometría brillante propia de los ochenta."
+                    }
+                ]
+            },
+            messiah: {
+                title: "Dune: Messiah (Horizonte de adaptación)",
+                poster: svgArt("DUNE: MESSIAH", "Imperio · Conspiración · Teocracia", "#4c1d95", "#e6a95c", "ring"),
+                pills: ["Continuidad", "2.º libro de Herbert", "Intriga cortesana"],
+                synopsis: "En la obra de Frank Herbert, doce años después de la victoria en Arrakis, el triunfo de Paul se convierte en una carga política y religiosa.",
+                specs: [
+                    ["Eje temático", "Consecuencias del mesianismo y conspiración palaciega."],
+                    ["Lenguaje visual", "Interiores más cerrados, contraluces y tensión de cámara."],
+                    ["Estado", "Marcador modular listo para actualizar ficha oficial."]
+                ],
+                shots: [
+                    {
+                        title: "Salones del trono",
+                        img: svgArt("TOMA 01 · CORTE IMPERIAL", "Simetría · Sombras largas", "#451a03", "#e6a95c", "dune"),
+                        summary: "El poder se mide en silencios y pasillos.",
+                        detail: "Desplaza el conflicto del campo abierto hacia la diplomacia y la vigilancia."
+                    }
+                ]
+            }
+        };
+
+        const CAST = [
+            { name: "Timothée Chalamet", role: "Paul Atreides / Muad'Dib", faction: "Atreides / Fremen", films: ["2021", "2024"], note: "Del heredero protegido al líder carismático.", bio: "Su arco recorre la duda inicial, la adaptación al desierto y el dilema moral de aceptar el mito mesiánico." },
+            { name: "Rebecca Ferguson", role: "Lady Jessica", faction: "Bene Gesserit", films: ["2021", "2024"], note: "Estrategia materna y transformación en Reverenda Madre.", bio: "Encarna la tensión entre la lealtad familiar y el programa político de la hermandad." },
+            { name: "Zendaya", role: "Chani", faction: "Fremen", films: ["2021", "2024"], note: "Mirada crítica frente a la profecía.", bio: "Representa la memoria viva de Arrakis y el costo humano de la devoción ciega." },
+            { name: "Javier Bardem", role: "Stilgar", faction: "Fremen", films: ["2021", "2024"], note: "Fe absoluta y liderazgo en el sietch.", bio: "Aporta calidez, humor involuntario y devoción que acelera la mitificación de Paul." },
+            { name: "Austin Butler", role: "Feyd-Rautha Harkonnen", faction: "Harkonnen", films: ["2024"], note: "Depredador ritual y contraparte de Paul.", bio: "Su duelo final sintetiza el choque entre el cálculo cruel y la supervivencia entrenada." },
+            { name: "Oscar Isaac", role: "Duque Leto Atreides", faction: "Atreides", films: ["2021"], note: "Honor aristocrático en una trampa imperial.", bio: "Define la ética de la Casa Atreides antes de la caída de Arrakeen." },
+            { name: "Stellan Skarsgård", role: "Barón Vladimir Harkonnen", faction: "Harkonnen", films: ["2021", "2024"], note: "Crueldad calculada desde la penumbra.", bio: "Combina volumen físico con una estrategia fría y depredadora." },
+            { name: "Kyle MacLachlan", role: "Paul Atreides (1984)", faction: "Atreides", films: ["1984"], note: "Protagonista de la visión de David Lynch.", bio: "Referente histórico de la primera adaptación cinematográfica." },
+            { name: "Patrick Stewart", role: "Gurney Halleck (1984)", faction: "Atreides", films: ["1984"], note: "Veterano leal en la versión clásica.", bio: "Encarna el espíritu marcial y poético de los guerreros de Caladan." },
+            { name: "Francesca Annis", role: "Lady Jessica (1984)", faction: "Bene Gesserit", films: ["1984"], note: "Contención y tragedia en 1984.", bio: "Aporta elegancia y melancolía al montaje original." }
+        ];
+
+        const GLOSSARY = [
+            { cat: "cine", term: "Plano general abierto", desc: "Establece escala y soledad frente a dunas o arquitecturas monumentales." },
+            { cat: "cine", term: "Infrarrojo / Monocromo", desc: "Alteración cromática usada para contrastar planetas o estados mentales." },
+            { cat: "cine", term: "Diseño sonoro diegético", desc: "Viento, arena y respiraciones que construyen espacio sin depender de diálogos." },
+            { cat: "lore", term: "Melange (Especia)", desc: "Recurso vital para navegación espacial, longevidad y presciencia." },
+            { cat: "lore", term: "Shai-Hulud", desc: "Gusano de arena gigante de Arrakis, temido y venerado por los Fremen." },
+            { cat: "lore", term: "La Voz", desc: "Técnica vocal de la Bene Gesserit para imponer obediencia." }
+        ];
+
+        const QUIZ = [
+            {
+                q: "¿Qué recurso visual distingue la arena de Feyd-Rautha en Dune: Parte Dos (2024)?",
+                opts: ["Fotografía monocromática tipo infrarrojo", "Filtro sepia en 16 mm", "Iluminación neón magenta", "Cámara lenta sin color"],
+                ans: 0,
+                exp: "Se emplea un contraste monocromático de alto impacto inspirado en el infrarrojo."
+            },
+            {
+                q: "¿Quién compuso las bandas sonoras de Dune: Parte Uno y Parte Dos?",
+                opts: ["John Williams", "Hans Zimmer", "Trent Reznor", "Vangelis"],
+                ans: 1,
+                exp: "Hans Zimmer firmó las partituras de ambas entregas dirigidas por Denis Villeneuve."
+            },
+            {
+                q: "¿En qué año se estrenó la adaptación de David Lynch?",
+                opts: ["1979", "1984", "1991", "2001"],
+                ans: 1,
+                exp: "Dune de David Lynch llegó a los cines en 1984."
+            },
+            {
+                q: "¿Qué planeta es el hogar original de la Casa Atreides?",
+                opts: ["Giedi Prime", "Caladan", "Salusa Secundus", "Ix"],
+                ans: 1,
+                exp: "Caladan es el mundo oceánico y montañoso de los Atreides."
+            },
+            {
+                q: "¿Qué elemento se utiliza para atraer y montar a los gusanos de arena?",
+                opts: ["Ganchos metálicos (maker hooks)", "Radares sónicos", "Cables magnéticos", "Bombas de humo"],
+                ans: 0,
+                exp: "Los Fremen usan ganchos para levantar los anillos del gusano y evitar que se cierre."
+            }
+        ];
+
+        // Movie panel
+        const moviePanel = document.getElementById("movie-panel");
+        function renderMovie(key) {
+            const m = MOVIES[key];
+            moviePanel.innerHTML = `
+                <div class="movie-grid">
+                    <div class="poster-frame">
+                        <img src="${m.poster}" alt="Arte conceptual de ${m.title}">
+                    </div>
+                    <div>
+                        <h3 style="margin:0;font-size:1.38rem;color:#fff5e6">${m.title}</h3>
+                        <div class="pill-row">${m.pills.map(p => `<span class="pill">${p}</span>`).join("")}</div>
+                        <p style="margin:0;color:var(--muted)">${m.synopsis}</p>
+                        <ul class="kv-list">
+                            ${m.specs.map(([k, v]) => `<li><strong>${k}:</strong> ${v}</li>`).join("")}
+                        </ul>
+                    </div>
+                </div>
+                <h4 style="margin:24px 0 6px;color:var(--sand)">Galería de tomas (haz clic para inspeccionar)</h4>
+                <div class="shot-cards">
+                    ${m.shots.map((s, i) => `
+                        <div class="shot-card ${i === 0 ? "selected" : ""}" data-shot="${i}">
+                            <img src="${s.img}" alt="${s.title}">
+                            <div class="shot-card-body">
+                                <h4>${s.title}</h4>
+                                <p>${s.summary}</p>
+                            </div>
+                        </div>
+                    `).join("")}
+                </div>
+                <div class="inspector" id="shot-inspector">
+                    <strong>Análisis de toma — ${m.shots[0].title}:</strong> ${m.shots[0].detail}
+                </div>
+            `;
+
+            const cards = moviePanel.querySelectorAll(".shot-card");
+            const inspector = document.getElementById("shot-inspector");
+            cards.forEach(card => {
+                card.addEventListener("click", () => {
+                    const idx = Number(card.dataset.shot);
+                    cards.forEach(c => c.classList.toggle("selected", c === card));
+                    inspector.innerHTML = `<strong>Análisis de toma — ${m.shots[idx].title}:</strong> ${m.shots[idx].detail}`;
+                });
+            });
+        }
+
+        document.querySelectorAll(".tab-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+                renderMovie(btn.dataset.movie);
+            });
+        });
+
+        // Cast + modal
+        const castGrid = document.getElementById("cast-grid");
+        const castSearch = document.getElementById("cast-search");
+        const castFilm = document.getElementById("cast-film");
+        const modal = document.getElementById("cast-modal");
+        const modalTitle = document.getElementById("modal-title");
+        const modalBody = document.getElementById("modal-body");
+
+        castGrid.innerHTML = CAST.map((c, idx) => {
+            const img = svgArt(c.name, c.faction, "#6b2e0e", "#e6a95c", "dune");
+            return `
+                <article class="cast-card" data-films="${c.films.join(",")}" data-search="${(c.name + " " + c.role + " " + c.faction + " " + c.note).toLowerCase()}">
+                    <img class="cast-portrait" src="${img}" alt="Tarjeta visual de ${c.name}">
+                    <div class="cast-body">
+                        <span class="cast-role">${c.role}</span>
+                        <h3 class="cast-name">${c.name}</h3>
+                        <span class="cast-films">Películas: ${c.films.join(", ")} · ${c.faction}</span>
+                        <p class="cast-note">${c.note}</p>
+                        <button class="mini-btn" type="button" data-cast="${idx}">Ver ficha</button>
+                    </div>
+                </article>
+            `;
+        }).join("");
+
+        function filterCast() {
+            const q = castSearch.value.trim().toLowerCase();
+            const film = castFilm.value;
+            castGrid.querySelectorAll(".cast-card").forEach(card => {
+                const okText = !q || card.dataset.search.includes(q);
+                const okFilm = film === "all" || card.dataset.films.split(",").includes(film);
+                card.hidden = !(okText && okFilm);
+            });
+        }
+        castSearch.addEventListener("input", filterCast);
+        castFilm.addEventListener("change", filterCast);
+
+        castGrid.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-cast]");
+            if (!btn) return;
+            const c = CAST[Number(btn.dataset.cast)];
+            modalTitle.textContent = `${c.name} — ${c.role}`;
+            modalBody.innerHTML = `
+                <p style="margin:0;color:var(--sand)"><strong>Facción:</strong> ${c.faction} · <strong>Películas:</strong> ${c.films.join(", ")}</p>
+                <p style="margin:0;color:var(--text)">${c.bio}</p>
+                <p style="margin:0;color:var(--muted)"><strong>Lectura clave:</strong> ${c.note}</p>
+            `;
+            modal.showModal();
+        });
+        document.getElementById("modal-close").addEventListener("click", () => modal.close());
+        modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
+
+        // Glossary
+        const glossaryGrid = document.getElementById("glossary-grid");
+        function renderGlossary(cat = "all") {
+            glossaryGrid.innerHTML = GLOSSARY
+                .filter(g => cat === "all" || g.cat === cat)
+                .map(g => `
+                    <article class="glossary-item">
+                        <h3>${g.term}</h3>
+                        <p>${g.desc}</p>
+                    </article>
+                `).join("");
+        }
+        document.querySelectorAll("#glossary-filters .chip-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                document.querySelectorAll("#glossary-filters .chip-btn").forEach(b => b.classList.toggle("active", b === btn));
+                renderGlossary(btn.dataset.g);
+            });
+        });
+
+        // Quiz 5 questions
+        const quizBox = document.getElementById("quiz-box");
+        let qIdx = 0, score = 0, answered = false;
+
+        function renderQuiz() {
+            const item = QUIZ[qIdx];
+            quizBox.innerHTML = `
+                <div class="quiz-top">
+                    <span class="pill">Pregunta ${qIdx + 1} de ${QUIZ.length}</span>
+                    <span class="pill">Puntuación: ${score} / ${QUIZ.length}</span>
+                </div>
+                <p class="quiz-q">${item.q}</p>
+                <div class="quiz-opts">
+                    ${item.opts.map((opt, i) => `<button class="opt-btn" type="button" data-i="${i}">${opt}</button>`).join("")}
+                </div>
+                <div class="quiz-feedback" id="q-fb">Selecciona una respuesta.</div>
+                <div style="margin-top:14px">
+                    <button class="chip-btn active" id="q-next" type="button">${qIdx === QUIZ.length - 1 ? "Reiniciar trivia" : "Siguiente pregunta"}</button>
+                </div>
+            `;
+
+            const fb = document.getElementById("q-fb");
+            quizBox.querySelectorAll(".opt-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    if (answered) return;
+                    answered = true;
+                    const pick = Number(btn.dataset.i);
+                    quizBox.querySelectorAll(".opt-btn").forEach((b, i) => {
+                        if (i === item.ans) b.classList.add("correct");
+                        else if (i === pick) b.classList.add("wrong");
+                    });
+                    if (pick === item.ans) score++;
+                    fb.textContent = (pick === item.ans ? "¡Correcto! " : "No exactamente. ") + item.exp;
+                    quizBox.querySelectorAll(".pill")[1].textContent = `Puntuación: ${score} / ${QUIZ.length}`;
+                });
+            });
+
+            document.getElementById("q-next").addEventListener("click", () => {
+                if (qIdx === QUIZ.length - 1) { qIdx = 0; score = 0; }
+                else qIdx++;
+                answered = false;
+                renderQuiz();
+            });
+        }
+
+        renderMovie("dune2024");
+        renderGlossary("all");
+        renderQuiz();
+    </script>
+</body>
+</html>
